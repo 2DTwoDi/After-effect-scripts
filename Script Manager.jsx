@@ -1,14 +1,19 @@
 /*
-  Script Manager - Fully Responsive v1.3 (X & Y)
-  - Fully responsive on both axis - dock it small or big
-  - Uses YOUR exact gear SVG icon (gear_icon.svg)
-  - Hides extensions (.jsx, .jsxbin, .js) in dropdown and presets
-  - Presets 1,2,3 + Settings icon
+  Pixel Archives - Script Manager - DOCKABLE PANEL EDITION v1.4
+  - GUARANTEED dockable when placed in ScriptUI Panels
+  - Fully responsive X + Y
+  - Uses your exact gear SVG icon
+  - Hides .jsx/.jsxbin/.js extensions
 
-  INSTALL:
-  1. Put this .jsx + gear_icon.svg + gear_icon_24.png in same folder
-  2. Place folder in: Scripts/ScriptUI Panels/
-  3. Restart AE -> Window > Script_Manager_v1.3
+  HOW TO DOCK (IMPORTANT):
+  1. Put THIS FILE + gear_icon.svg + gear_icon_24.png in:
+     Win: C:\Program Files\Adobe\Adobe After Effects\Support Files\Scripts\ScriptUI Panels\
+     Mac: /Applications/Adobe After Effects/Scripts/ScriptUI Panels/
+  2. Restart After Effects
+  3. Go to WINDOW menu (NOT File > Scripts) -> Script_Manager_Dockable_Panel.jsx
+  4. It will open as a panel - drag it to dock with Project/Timeline
+
+  If you run from File > Scripts it WILL open as floating window - that's normal AE behavior.
 */
 
 (function (thisObj) {
@@ -75,7 +80,6 @@
     }
   }
 
-  // FIXED: Hide extensions
   function getDisplayNameNoExt(file, baseFolders) {
     var full = file.fsName;
     var rel = "";
@@ -87,7 +91,6 @@
       }
     }
     if (!rel) rel = file.name;
-    // Remove .jsx, .jsxbin, .js from end
     var lastDot = rel.lastIndexOf(".");
     if (lastDot > 0) {
       var ext = rel.substring(lastDot + 1).toLowerCase();
@@ -176,7 +179,6 @@
     }
   }
 
-  // Load YOUR exact SVG gear icon
   function loadGearIcon() {
     var folder = getThisFolder();
     var tryFiles = [
@@ -190,8 +192,7 @@
       var file = new File(folder.fsName + "/" + tryFiles[i]);
       if (file.exists) {
         try {
-          var img = ScriptUI.newImage(file);
-          return img;
+          return ScriptUI.newImage(file);
         } catch (e) {
           continue;
         }
@@ -221,23 +222,26 @@
   });
   var presets = loadPresets();
 
-  // ==================== FULLY RESPONSIVE UI (X + Y) ====================
-  var win =
-    thisObj instanceof Panel
-      ? thisObj
-      : new Window("palette", "Script Manager", undefined, {
-          resizeable: true,
-        });
+  // ===== DOCKABLE PANEL LOGIC =====
+  // If thisObj is a Panel (when in ScriptUI Panels folder + opened via Window menu), use it as panel
+  // Otherwise create floating palette
+  var isDockable = thisObj instanceof Panel;
+  var win = isDockable
+    ? thisObj
+    : new Window("palette", "Script Manager", undefined, { resizeable: true });
+
   win.orientation = "column";
   win.alignChildren = ["fill", "fill"];
   win.spacing = 0;
   win.margins = 0;
-  win.preferredSize.width = 360;
-  win.preferredSize.height = 400;
-  win.minimumSize.width = 240;
-  win.minimumSize.height = 300;
 
-  // THIS IS THE KEY FOR Y RESPONSIVE
+  if (!isDockable) {
+    win.preferredSize.width = 360;
+    win.preferredSize.height = 400;
+    win.minimumSize.width = 240;
+    win.minimumSize.height = 300;
+  }
+
   win.onResizing = win.onResize = function () {
     this.layout.resize();
   };
@@ -249,15 +253,12 @@
   main.spacing = 10;
   main.margins = 10;
 
-  // Header - FIXED height, responsive width
   var header = main.add("group");
   header.orientation = "row";
   header.alignChildren = ["fill", "center"];
   header.alignment = ["fill", "top"];
   header.spacing = 8;
   header.preferredSize.height = 30;
-  header.minimumSize.height = 28;
-  header.maximumSize.height = 36;
 
   var titleText = header.add("statictext", undefined, "SCRIPT MANAGER");
   titleText.graphics.font = ScriptUI.newFont(
@@ -272,7 +273,6 @@
   refreshBtn.preferredSize.height = 24;
   refreshBtn.alignment = ["right", "center"];
 
-  // Dropdown Panel - FILLS BOTH X AND Y (this grows when you stretch vertically)
   var ddPanel = main.add("panel", undefined, "Installed Scripts");
   ddPanel.orientation = "column";
   ddPanel.alignChildren = ["fill", "fill"];
@@ -290,7 +290,6 @@
   var dropdown = ddInner.add("dropdownlist", undefined, []);
   dropdown.alignment = ["fill", "top"];
   dropdown.preferredSize.height = 32;
-  dropdown.minimumSize.height = 28;
 
   function populateDropdown() {
     dropdown.removeAll();
@@ -311,9 +310,7 @@
     ScriptUI.FontStyle.REGULAR,
     8.5,
   );
-  pathLabel.minimumSize.height = 12;
 
-  // This spacer inside dropdown panel takes extra Y space - KEY FOR Y RESPONSIVE
   var ddSpacer = ddInner.add("group");
   ddSpacer.alignment = ["fill", "fill"];
   ddSpacer.minimumSize.height = 4;
@@ -325,7 +322,6 @@
     } else pathLabel.text = "No script selected";
   }
 
-  // Preset Panel - FIXED height, responsive width
   var presetPanel = main.add("panel", undefined, "Quick Presets");
   presetPanel.orientation = "column";
   presetPanel.alignment = ["fill", "top"];
@@ -333,7 +329,7 @@
   presetPanel.spacing = 6;
   presetPanel.margins = [10, 12, 10, 10];
   presetPanel.preferredSize.height = 64;
-  presetPanel.minimumSize.height = 58;
+  presetPanel.minimumSize.height = 64;
   presetPanel.maximumSize.height = 72;
 
   var presetRow = presetPanel.add("group");
@@ -355,7 +351,6 @@
   btn3.minimumSize.width = 36;
   btn3.minimumSize.height = 30;
 
-  // YOUR GEAR ICON BUTTON
   var gearImg = loadGearIcon();
   var settingsBtn;
   if (gearImg) {
@@ -364,10 +359,7 @@
     });
     settingsBtn.preferredSize.width = 36;
     settingsBtn.preferredSize.height = 32;
-    settingsBtn.minimumSize.width = 32;
-    settingsBtn.maximumSize.width = 42;
     settingsBtn.alignment = ["right", "fill"];
-    settingsBtn.helpTip = "Settings";
   } else {
     settingsBtn = presetRow.add("button", undefined, "\u2699");
     settingsBtn.graphics.font = ScriptUI.newFont(
@@ -376,44 +368,33 @@
       18,
     );
     settingsBtn.preferredSize.width = 36;
-    settingsBtn.preferredSize.height = 32;
     settingsBtn.alignment = ["right", "fill"];
   }
+  settingsBtn.minimumSize.height = 30;
 
   function updatePresetButtonsUI() {
     btn1.text = presets["1"] ? "1: " + getShortNameNoExt(presets["1"]) : "1";
     btn2.text = presets["2"] ? "2: " + getShortNameNoExt(presets["2"]) : "2";
     btn3.text = presets["3"] ? "3: " + getShortNameNoExt(presets["3"]) : "3";
-    btn1.helpTip = presets["1"]
-      ? presets["1"].fsName
-      : "Empty - Click to assign";
-    btn2.helpTip = presets["2"] ? presets["2"].fsName : "Empty";
-    btn3.helpTip = presets["3"] ? presets["3"].fsName : "Empty";
   }
 
-  // Run Section - FILLS REMAINING Y SPACE
   var runGroup = main.add("group");
   runGroup.orientation = "column";
   runGroup.alignment = ["fill", "fill"];
   runGroup.alignChildren = ["fill", "fill"];
   runGroup.spacing = 8;
-  runGroup.minimumSize.height = 80;
 
   var runBtn = runGroup.add("button", undefined, "RUN SELECTED SCRIPT");
   runBtn.alignment = ["fill", "top"];
   runBtn.preferredSize.height = 46;
-  runBtn.minimumSize.height = 36;
-  runBtn.maximumSize.height = 56;
   runBtn.graphics.font = ScriptUI.newFont(
     runBtn.graphics.font.name,
     ScriptUI.FontStyle.BOLD,
     11,
   );
 
-  // This takes all extra vertical space when you stretch Y
   var runSpacer = runGroup.add("group");
   runSpacer.alignment = ["fill", "fill"];
-  runSpacer.minimumSize.height = 10;
 
   var statusText = runGroup.add(
     "statictext",
@@ -423,14 +404,7 @@
   );
   statusText.alignment = ["fill", "bottom"];
   statusText.characters = 1;
-  statusText.graphics.font = ScriptUI.newFont(
-    statusText.graphics.font.name,
-    ScriptUI.FontStyle.REGULAR,
-    9,
-  );
-  statusText.minimumSize.height = 12;
 
-  // EVENTS
   dropdown.onChange = function () {
     updatePathLabel();
   };
@@ -458,7 +432,7 @@
     });
     populateDropdown();
     updatePathLabel();
-    statusText.text = "Refreshed - " + deduped.length + " scripts";
+    statusText.text = "Refreshed - " + deduped.length;
     main.layout.layout(true);
     win.layout.resize();
   };
@@ -469,20 +443,18 @@
   function handlePresetClick(num) {
     var key = num.toString();
     if (presets[key] && presets[key].exists) {
-      statusText.text =
-        "Running preset " + key + ": " + getShortNameNoExt(presets[key]);
+      statusText.text = "Running: " + getShortNameNoExt(presets[key]);
       runScriptFile(presets[key]);
     } else {
       var cur = getCurrentSelectedFile();
       if (!cur) {
-        alert("Select a script first to assign to preset " + key);
+        alert("Select a script first");
         return;
       }
       presets[key] = cur;
       savePresets(presets);
       updatePresetButtonsUI();
-      statusText.text =
-        "Preset " + key + " assigned: " + getShortNameNoExt(cur);
+      statusText.text = "Preset " + key + " = " + getShortNameNoExt(cur);
     }
   }
   btn1.onClick = function () {
@@ -497,10 +469,9 @@
   runBtn.onClick = function () {
     var f = getCurrentSelectedFile();
     if (!f) {
-      alert("Please select a script.");
+      alert("Select a script.");
       return;
     }
-    statusText.text = "Running: " + getShortNameNoExt(f);
     runScriptFile(f);
   };
 
@@ -513,16 +484,9 @@
     dlg.spacing = 10;
     dlg.margins = 16;
     dlg.preferredSize.width = 540;
-    dlg.minimumSize.width = 420;
-    dlg.minimumSize.height = 200;
     dlg.onResizing = dlg.onResize = function () {
       this.layout.resize();
     };
-    dlg.add(
-      "statictext",
-      undefined,
-      "Assign scripts to quick buttons 1, 2, 3",
-    ).graphics.font = ScriptUI.newFont("dialog", ScriptUI.FontStyle.BOLD, 11);
     function addRow(num) {
       var row = dlg.add("group");
       row.orientation = "row";
@@ -550,7 +514,7 @@
       setBtn.onClick = function () {
         var cur = getCurrentSelectedFile();
         if (!cur) {
-          alert("Select a script in main window first.");
+          alert("Select a script in main first.");
           return;
         }
         presets[key] = cur;
@@ -588,7 +552,6 @@
     saveBtn.onClick = function () {
       savePresets(presets);
       updatePresetButtonsUI();
-      statusText.text = "Presets saved";
       dlg.close(1);
     };
     dlg.show();
@@ -601,11 +564,9 @@
   win.layout.layout(true);
   win.layout.resize();
 
-  if (win instanceof Window) {
+  // Only show window if NOT dockable - dockable panels are auto-shown by AE
+  if (!isDockable) {
     win.center();
     win.show();
-  } else {
-    win.layout.layout(true);
-    win.layout.resize();
   }
 })(this);

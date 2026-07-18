@@ -1,20 +1,5 @@
-/*
-  Pixel Archives - Script Manager - DOCKABLE PANEL EDITION v1.4
-  - GUARANTEED dockable when placed in ScriptUI Panels
-  - Fully responsive X + Y
-  - Uses your exact gear SVG icon
-  - Hides .jsx/.jsxbin/.js extensions
 
-  HOW TO DOCK (IMPORTANT):
-  1. Put THIS FILE + gear_icon.svg + gear_icon_24.png in:
-     Win: C:\Program Files\Adobe\Adobe After Effects\Support Files\Scripts\ScriptUI Panels\
-     Mac: /Applications/Adobe After Effects/Scripts/ScriptUI Panels/
-  2. Restart After Effects
-  3. Go to WINDOW menu (NOT File > Scripts) -> Script_Manager_Dockable_Panel.jsx
-  4. It will open as a panel - drag it to dock with Project/Timeline
-
-  If you run from File > Scripts it WILL open as floating window - that's normal AE behavior.
-*/
+// Pixel Archives - Script Manager - v1.0
 
 (function (thisObj) {
   var PRESET_FILE_NAME = "ScriptManager_Presets.json";
